@@ -1,0 +1,23 @@
+# secrets
+.env
+appsettings.Development.json
+appsettings.Production.json
+
+# node
+node_modules/
+dist/
+dev-dist/
+
+# WhatsApp session (keys to Mummy's WhatsApp: never commit)
+wa-service/auth/
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+*.apk
+*.aab
+*.keystore
+
+.DS_Store

@@ -1,0 +1,59 @@
+# Runs everything on one server (e.g. Oracle Cloud always-free VM).
+# 1. cp .env.example .env and fill in the values
+# 2. docker compose up -d --build
+# 3. Open the web app, log in, Settings → scan the WhatsApp QR from Mummy's phone
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tuitiondesk
+      POSTGRES_USER: tuition
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build: ./server/TuitionDesk.Api
+    restart: unless-stopped
+    depends_on: [db]
+    environment:
+      TZ: Asia/Kolkata
+      ConnectionStrings__Db: Host=db;Database=tuitiondesk;Username=tuition;Password=${DB_PASSWORD}
+      Jwt__Key: ${JWT_KEY}
+      App__TuitionName: ${TUITION_NAME}
+      WhatsApp__ServiceUrl: http://wa:3001
+      WhatsApp__Secret: ${WA_SECRET}
+      Sms__DeviceKey: ${SMS_DEVICE_KEY}
+      Cors__Origins__0: ${WEB_ORIGIN}
+      SeedUsers__0__Name: Mummy
+      SeedUsers__0__Phone: ${MUMMY_PHONE}
+      SeedUsers__0__Password: ${MUMMY_PASSWORD}
+      SeedUsers__0__Role: Admin
+      SeedUsers__0__Language: hi
+      SeedUsers__1__Name: Papa
+      SeedUsers__1__Phone: ${PAPA_PHONE}
+      SeedUsers__1__Password: ${PAPA_PASSWORD}
+      SeedUsers__1__Role: Member
+      SeedUsers__1__Language: hi
+      SeedUsers__2__Name: Sarthak
+      SeedUsers__2__Phone: ${SARTHAK_PHONE}
+      SeedUsers__2__Password: ${SARTHAK_PASSWORD}
+      SeedUsers__2__Role: Admin
+      SeedUsers__2__Language: en
+    ports:
+      - "8080:8080"
+
+  wa:
+    build: ./wa-service
+    restart: unless-stopped
+    environment:
+      WA_SECRET: ${WA_SECRET}
+      API_WEBHOOK: http://api:8080/api/webhooks/whatsapp
+    volumes:
+      - wa-auth:/data
+
+volumes:
+  pgdata:
+  wa-auth:
